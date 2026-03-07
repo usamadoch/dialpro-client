@@ -7,7 +7,6 @@ import type { Agent, LeadListItem } from '../types/admin';
 import AdminUploadLeads from './admin/AdminUploadLeads';
 import AdminAssignLists from './admin/AdminAssignLists';
 import AdminManageAgents from './admin/AdminManageAgents';
-import AdminLeadLists from './admin/AdminLeadLists';
 import AdminSummary from './admin/AdminSummary';
 
 const AdminDashboard: React.FC = () => {
@@ -47,7 +46,6 @@ const AdminDashboard: React.FC = () => {
                     { key: 'upload', label: '↑ Upload Leads' },
                     { key: 'assign', label: '→ Assign Lists' },
                     { key: 'agents', label: '👤 Agents' },
-                    { key: 'lists', label: '📋 Lead Lists' },
                     { key: 'summary', label: '📊 Summary' },
                 ].map((item) => (
                     <button
@@ -64,10 +62,9 @@ const AdminDashboard: React.FC = () => {
             </div>
 
             <div className="admin-content">
-                {activeSection === 'upload' && <AdminUploadLeads onUploadSuccess={loadLists} />}
+                {activeSection === 'upload' && <AdminUploadLeads onUploadSuccess={loadLists} lists={lists} />}
                 {activeSection === 'assign' && <AdminAssignLists agents={agents} lists={lists} />}
                 {activeSection === 'agents' && <AdminManageAgents agents={agents} onAgentCreated={loadAgents} />}
-                {activeSection === 'lists' && <AdminLeadLists lists={lists} />}
                 {activeSection === 'summary' && <AdminSummary />}
             </div>
         </div>

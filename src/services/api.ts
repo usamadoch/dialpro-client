@@ -41,6 +41,8 @@ export const assignListToAgent = (user_id: string, list_id: string) =>
 
 export const getAgents = () => api.get('/admin/agents');
 export const getLeadLists = () => api.get('/admin/lists');
+export const getAssignments = () => api.get('/admin/assignments');
+export const unassignList = (id: string) => api.delete(`/admin/assignments/${id}`);
 export const getAllSummary = (date?: string) =>
     api.get('/admin/summary', { params: { date } });
 

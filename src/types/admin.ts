@@ -16,6 +16,15 @@ export interface LeadListItem {
     created_at: string;
 }
 
+export interface Assignment {
+    _id: string;
+    user_id: { _id: string; name: string; email: string };
+    list_id: { _id: string; list_name: string; total_leads: number };
+    assigned_at: string;
+    current_position: number;
+    is_active: boolean;
+}
+
 export interface AgentSummary {
     _id: string;
     agent_name: string;

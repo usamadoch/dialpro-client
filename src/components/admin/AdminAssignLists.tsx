@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
-import { assignListToAgent } from '../../services/api';
-import type { Agent, LeadListItem } from '../../types/admin';
+import React, { useState, useEffect } from 'react';
+import { assignListToAgent, getAssignments, unassignList } from '../../services/api';
+import type { Agent, LeadListItem, Assignment } from '../../types/admin';
+import AdminCurrentAssignments from './AdminCurrentAssignments';
 
 interface AdminAssignListsProps {
     agents: Agent[];
@@ -12,6 +13,20 @@ const AdminAssignLists: React.FC<AdminAssignListsProps> = ({ agents, lists }) =>
     const [selectedList, setSelectedList] = useState('');
     const [assignMsg, setAssignMsg] = useState('');
     const [assignErr, setAssignErr] = useState('');
+    const [assignments, setAssignments] = useState<Assignment[]>([]);
+
+    useEffect(() => {
+        loadAssignments();
+    }, []);
+
+    const loadAssignments = async () => {
+        try {
+            const res = await getAssignments();
+            setAssignments(res.data.assignments);
+        } catch (err) {
+            console.error('Failed to load assignments:', err);
+        }
+    };
 
     const handleAssign = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -23,8 +38,22 @@ const AdminAssignLists: React.FC<AdminAssignListsProps> = ({ agents, lists }) =>
             setAssignMsg('List assigned successfully');
             setSelectedAgent('');
             setSelectedList('');
+            loadAssignments();
         } catch (err: any) {
             setAssignErr(err.response?.data?.error || 'Assignment failed');
+        }
+    };
+
+    const handleUnassign = async (id: string) => {
+        if (!window.confirm('Are you sure you want to unassign this list?')) return;
+        setAssignErr('');
+        setAssignMsg('');
+        try {
+            await unassignList(id);
+            setAssignMsg('List unassigned successfully');
+            loadAssignments();
+        } catch (err: any) {
+            setAssignErr(err.response?.data?.error || 'Unassign failed');
         }
     };
 
@@ -74,6 +103,8 @@ const AdminAssignLists: React.FC<AdminAssignListsProps> = ({ agents, lists }) =>
                     </button>
                 </form>
             </div>
+
+            <AdminCurrentAssignments assignments={assignments} onUnassign={handleUnassign} />
         </div>
     );
 };

@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
 import { uploadLeads } from '../../services/api';
+import type { LeadListItem } from '../../types/admin';
+import AdminLeadLists from './AdminLeadLists';
 
 interface AdminUploadLeadsProps {
     onUploadSuccess: () => void;
+    lists: LeadListItem[];
 }
 
-const AdminUploadLeads: React.FC<AdminUploadLeadsProps> = ({ onUploadSuccess }) => {
+const AdminUploadLeads: React.FC<AdminUploadLeadsProps> = ({ onUploadSuccess, lists }) => {
     const [file, setFile] = useState<File | null>(null);
     const [listName, setListName] = useState('');
     const [campaignType, setCampaignType] = useState('');
@@ -88,6 +91,9 @@ const AdminUploadLeads: React.FC<AdminUploadLeadsProps> = ({ onUploadSuccess }) 
                         {uploading ? 'UPLOADING...' : 'UPLOAD LEADS'}
                     </button>
                 </form>
+            </div>
+            <div style={{ marginTop: '30px' }}>
+                <AdminLeadLists lists={lists} />
             </div>
         </div>
     );
