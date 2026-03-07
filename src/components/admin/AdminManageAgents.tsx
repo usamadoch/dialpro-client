@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { registerAgent } from '../../services/api';
+import { registerAgent, toggleAgentStatus } from '../../services/api';
 import type { Agent } from '../../types/admin';
 
 interface AdminManageAgentsProps {
@@ -11,7 +11,6 @@ const AdminManageAgents: React.FC<AdminManageAgentsProps> = ({ agents, onAgentCr
     const [newAgent, setNewAgent] = useState({
         name: '',
         email: '',
-        password: '',
         license_key: '',
         license_expiry: '',
     });
@@ -26,10 +25,22 @@ const AdminManageAgents: React.FC<AdminManageAgentsProps> = ({ agents, onAgentCr
         try {
             await registerAgent(newAgent);
             setCreateMsg('Agent created successfully');
-            setNewAgent({ name: '', email: '', password: '', license_key: '', license_expiry: '' });
+            setNewAgent({ name: '', email: '', license_key: '', license_expiry: '' });
             onAgentCreated();
         } catch (err: any) {
             setCreateErr(err.response?.data?.error || 'Failed to create agent');
+        }
+    };
+
+    const handleToggleStatus = async (id: string, currentStatus: boolean | undefined) => {
+        const action = currentStatus ? 'disable' : 'enable';
+        if (window.confirm(`Are you sure you want to ${action} this agent?`)) {
+            try {
+                await toggleAgentStatus(id, !currentStatus);
+                onAgentCreated(); // Re-fetch agents to update the UI
+            } catch (err) {
+                console.error('Failed to toggle status', err);
+            }
         }
     };
 
@@ -77,16 +88,8 @@ const AdminManageAgents: React.FC<AdminManageAgentsProps> = ({ agents, onAgentCr
                         </div>
                     </div>
                     <div className="admin-form-row">
-                        <div>
-                            <label className="admin-input-label">Password</label>
-                            <input
-                                className="admin-input"
-                                type="password"
-                                placeholder="Password"
-                                value={newAgent.password}
-                                onChange={(e) => setNewAgent({ ...newAgent, password: e.target.value })}
-                                required
-                            />
+                        <div style={{ visibility: 'hidden', display: 'none' }}>
+                            {/* Empty space filler */}
                         </div>
                         <div>
                             <label className="admin-input-label">License Key</label>
@@ -110,7 +113,26 @@ const AdminManageAgents: React.FC<AdminManageAgentsProps> = ({ agents, onAgentCr
                         </div>
                     </div>
                     <div style={{ marginBottom: '12px' }}>
-                        <label className="admin-input-label">License Expiry</label>
+                        <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '8px' }}>
+                            <label className="admin-input-label" style={{ marginBottom: 0 }}>License Expiry</label>
+                            <div style={{ display: 'flex', gap: '6px' }}>
+                                {[1, 2, 3, 6, 12].map((months) => (
+                                    <button
+                                        key={months}
+                                        type="button"
+                                        className="admin-btn"
+                                        style={{ padding: '4px 8px', fontSize: '9px', whiteSpace: 'nowrap' }}
+                                        onClick={() => {
+                                            const date = new Date();
+                                            date.setMonth(date.getMonth() + months);
+                                            setNewAgent({ ...newAgent, license_expiry: date.toISOString().split('T')[0] });
+                                        }}
+                                    >
+                                        +{months}M
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
                         <input
                             className="admin-input"
                             type="date"
@@ -142,6 +164,7 @@ const AdminManageAgents: React.FC<AdminManageAgentsProps> = ({ agents, onAgentCr
                                 <th>License Key</th>
                                 <th>Expires</th>
                                 <th>Status</th>
+                                <th>Action</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -165,6 +188,21 @@ const AdminManageAgents: React.FC<AdminManageAgentsProps> = ({ agents, onAgentCr
                                         <span className={`lead-badge ${a.is_active ? 'badge-done' : 'badge-pending'}`}>
                                             {a.is_active ? 'ACTIVE' : 'DISABLED'}
                                         </span>
+                                    </td>
+                                    <td>
+                                        <button
+                                            className="admin-btn"
+                                            style={{
+                                                padding: '4px 8px',
+                                                fontSize: '10px',
+                                                backgroundColor: a.is_active ? 'transparent' : 'var(--accent-color)',
+                                                border: a.is_active ? '1px solid var(--border-color)' : 'none',
+                                                color: a.is_active ? '#fff' : '#000',
+                                            }}
+                                            onClick={() => handleToggleStatus(a._id, a.is_active)}
+                                        >
+                                            {a.is_active ? 'DISABLE' : 'ENABLE'}
+                                        </button>
                                     </td>
                                 </tr>
                             ))}

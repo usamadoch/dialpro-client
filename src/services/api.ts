@@ -25,7 +25,7 @@ export const verifyLicense = (license_key: string, device_id: string) =>
 export const registerAgent = (data: {
     name: string;
     email: string;
-    password: string;
+    password?: string;
     license_key: string;
     license_expiry: string;
 }) => api.post('/auth/register', data);
@@ -40,6 +40,7 @@ export const assignListToAgent = (user_id: string, list_id: string) =>
     api.post('/admin/assign', { user_id, list_id });
 
 export const getAgents = () => api.get('/admin/agents');
+export const toggleAgentStatus = (id: string, is_active: boolean) => api.put(`/admin/agents/${id}/status`, { is_active });
 export const getLeadLists = () => api.get('/admin/lists');
 export const getAssignments = () => api.get('/admin/assignments');
 export const unassignList = (id: string) => api.delete(`/admin/assignments/${id}`);
