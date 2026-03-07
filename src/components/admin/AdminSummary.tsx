@@ -8,6 +8,13 @@ const AdminSummary: React.FC = () => {
 
     useEffect(() => {
         loadSummary();
+
+        // Auto-refresh every 30 seconds if looking at today's summary
+        const isToday = summaryDate === new Date().toISOString().split('T')[0];
+        if (isToday) {
+            const interval = setInterval(loadSummary, 30000);
+            return () => clearInterval(interval);
+        }
     }, [summaryDate]);
 
     const loadSummary = async () => {
@@ -21,7 +28,16 @@ const AdminSummary: React.FC = () => {
 
     return (
         <div className="fade-in">
-            <div className="admin-header">Daily Summary</div>
+            <div className="admin-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span>Daily Summary</span>
+                <button
+                    className="admin-btn"
+                    onClick={() => loadSummary()}
+                    style={{ padding: '6px 12px', fontSize: '11px', backgroundColor: 'rgba(255, 255, 255, 0.05)', border: '1px solid var(--border-color)' }}
+                >
+                    REFRESH DATA
+                </button>
+            </div>
             <div style={{ marginBottom: '16px' }}>
                 <input
                     className="admin-input"

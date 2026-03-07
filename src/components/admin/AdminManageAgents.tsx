@@ -16,6 +16,7 @@ const AdminManageAgents: React.FC<AdminManageAgentsProps> = ({ agents, onAgentCr
     });
     const [createMsg, setCreateMsg] = useState('');
     const [createErr, setCreateErr] = useState('');
+    const [copiedId, setCopiedId] = useState<string | null>(null);
 
     const handleCreateAgent = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -173,7 +174,23 @@ const AdminManageAgents: React.FC<AdminManageAgentsProps> = ({ agents, onAgentCr
                                     <td style={{ color: '#fff' }}>{a.name}</td>
                                     <td>{a.email}</td>
                                     <td style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '1px' }}>
-                                        {a.license_key}
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                            <span>{a.license_key}</span>
+                                            {a.license_key && (
+                                                <button
+                                                    className="admin-btn"
+                                                    style={{ padding: '2px 6px', fontSize: '8px' }}
+                                                    onClick={() => {
+                                                        navigator.clipboard.writeText(a.license_key);
+                                                        setCopiedId(a._id);
+                                                        setTimeout(() => setCopiedId(null), 2000);
+                                                    }}
+                                                    title="Copy License Key"
+                                                >
+                                                    {copiedId === a._id ? 'COPIED!' : 'COPY'}
+                                                </button>
+                                            )}
+                                        </div>
                                     </td>
                                     <td>
                                         {a.license_expiry

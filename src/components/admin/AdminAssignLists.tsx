@@ -17,6 +17,10 @@ const AdminAssignLists: React.FC<AdminAssignListsProps> = ({ agents, lists }) =>
 
     useEffect(() => {
         loadAssignments();
+
+        // Auto-refresh every 30 seconds
+        const interval = setInterval(loadAssignments, 30000);
+        return () => clearInterval(interval);
     }, []);
 
     const loadAssignments = async () => {
@@ -104,7 +108,11 @@ const AdminAssignLists: React.FC<AdminAssignListsProps> = ({ agents, lists }) =>
                 </form>
             </div>
 
-            <AdminCurrentAssignments assignments={assignments} onUnassign={handleUnassign} />
+            <AdminCurrentAssignments
+                assignments={assignments}
+                onUnassign={handleUnassign}
+                onRefresh={loadAssignments}
+            />
         </div>
     );
 };
